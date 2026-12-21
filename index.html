@@ -1402,7 +1402,7 @@ addEventListener('pagehide',()=>{if(NT.host)for(const p of NT.P)psend(p,{t:'kapa
 
 /* ---------- Kapanma kaydı ----------
    Maç yarıda kapanırsa nedeni bulunabilsin diye son olaylar bu bilgisayarda tutulur, hiçbir yere gönderilmez. Bir sonraki açılışta menüde gösterilir. */
-const SUR='9',KY='baruthatti-kayit';let kyL=[],kyT=0,kyS=0;
+const SUR='10',KY='baruthatti-kayit';let kyL=[],kyT=0,kyS=0;
 function kyYaz(a){try{localStorage.setItem(KY,JSON.stringify({a:a&&NT.r?1:0,s:SUR,t:Date.now(),d:`${gm} ${phase} ${NT.r===1?'kurucu':NT.r===2?'misafir':'tek kişilik'} ${$('fps')?$('fps').textContent:''}`,L:kyL}))}catch{}}
 function kay(x){const n=performance.now();kyL.push(((n-kyS)/1000).toFixed(1)+' sn: '+String(x).slice(0,160));if(kyL.length>30)kyL.shift();if(playing)kyYaz(1)}
 addEventListener('error',e=>kay('hata: '+(e.message||'')+' satır '+(e.lineno||'')));addEventListener('unhandledrejection',e=>kay('hata: '+(e.reason&&e.reason.message||e.reason)));
@@ -1453,7 +1453,7 @@ function noLock(){
  const r=document.documentElement;if(!r.requestFullscreen)return no();fsT=performance.now();
  const chk=()=>{if(!document.fullscreenElement)no()};setTimeout(chk,900); // bazı pencereler isteğe hiç cevap vermez
  try{const p=r.requestFullscreen();p&&p.then&&p.then(()=>{if(document.fullscreenElement){lkN=0;setTimeout(lock,300)}else chk()},no)}catch{no()}}
-document.addEventListener('fullscreenchange',()=>{fsT=performance.now();if(!document.fullscreenElement&&playing&&!paused&&!coarse)pause()}); // tam ekrandan Esc ile çıkınca oyun durur
+document.addEventListener('fullscreenchange',()=>{fsT=performance.now();if(!document.fullscreenElement&&playing&&!paused&&!coarse&&!NT.r)pause()}); // tam ekrandan Esc ile çıkınca oyun durur
 document.documentElement.addEventListener('mouseleave',e=>{if(locked)return;mxp=e.clientX<=2?0:e.clientX>=innerWidth-3?1:mxp;myp=e.clientY<=2?0:e.clientY>=innerHeight-3?1:myp});
 document.addEventListener('pointerlockerror',()=>{lockFail=true});
 document.addEventListener('pointerlockchange',()=>{const was=locked;locked=document.pointerLockElement===canvas;if(locked){lockFail=false;lkN=0;nlS=false;$('nl').hidden=true}else if(was&&playing&&!buying&&!paused){if(!NT.r)return pause();setTimeout(()=>{const f=document.hasFocus();kay('fare serbest kaldı'+(f?'':', pencere arkada'));if(f&&playing&&!paused&&!buying&&!locked)pause()},80)}});
@@ -1476,7 +1476,7 @@ let mlD=false;$('mls').ontoggle=()=>{if(mlD||!$('mls').open)return;mlD=true;cons
 function swUI(){$('tsw').hidden=!playing||over||gm==='range'||gm==='ffa'||!!NT.r;$('tswT').textContent=gm==='bomb'?'Takım değişince bu raunt baştan başlar. Skor ve paran kalır, hayattaysan silahların da kalır.':'Takım değişince herkes yeniden doğar. Skor kalır.';for(const b of $('tsw').querySelectorAll('button'))b.setAttribute('aria-pressed',!!me&&b.dataset.side===me.team)}
 $('tsw').onclick=e=>{const b=e.target.closest('button');if(!b||!playing||over)return;if(b.dataset.side!==me.team){spec=0;insp=0;hurtT=0;newRound(b.dataset.side)}swUI();resume()};
 function pause(){kay('menü açıldı');swUI();paused=true;rdown=false;document.body.classList.remove('play');mdown=false;for(const k in key)key[k]=0;$('menu').hidden=false;$('opts').hidden=true;$('quit').hidden=false;$('play').textContent='Devam et';$('sub').textContent=NT.r?'Online maç arkada devam ediyor.':'Oyun duraklatıldı.';$('quit').textContent=NT.r===1?'Maçı herkes için bitir':NT.r===2?'Maçtan çık':'Maçı bitir';$('touch').hidden=true;closeBuy()}
-function resume(){audio();if(!playing&&mode==='on'&&!NT.go&&!saved)return netGo();lockFail=false;if(!playing)startMatch();paused=false;lkT=0;document.body.classList.add('play');document.activeElement?.blur?.();$('menu').hidden=true;$('hud').hidden=false;$('touch').hidden=!coarse;if(!NT.r||navigator.userActivation?.isActive!==false)lock()}
+function resume(){audio();if(!playing&&mode==='on'&&!NT.go&&!saved)return netGo();lockFail=false;if(!playing)startMatch();paused=false;lkT=0;document.body.classList.add('play');document.activeElement?.blur?.();$('menu').hidden=true;$('hud').hidden=false;$('touch').hidden=!coarse;if(!NT.r||navigator.userActivation?.isActive!==false){fsGo();lock()}}
 function toMenu(){if(playing)kyYaz(0);if(NT.r===1){nFlush();for(const p of NT.P){if(p.in)psend(p,{t:'bit',o:over?1:0});p.in=false;p.e=null}}effects(9);sumUI();$('mvp').hidden=true;$('buy').hidden=true;buying=false;rdown=mdown=false;document.body.classList.remove('play');playing=false;paused=true;phase='menu';if(document.pointerLockElement)document.exitPointerLock();$('menu').hidden=false;$('hud').hidden=true;$('touch').hidden=true;$('opts').hidden=false;$('quit').hidden=$('tsw').hidden=true;$('play').textContent=over?'Yeniden oyna':'Oyna';NT.r=0;if(MAP.hid){gm='bomb';setMap(mapId)}else if(MAP.id!==mapId)setMap(mapId);modeUI();lbSend();$('menu').scrollTop=0}
 function modeUI(){$('sub').textContent=MD[mode][1];$('opts').dataset.m=mode;for(const b of $('mode').children)b.setAttribute('aria-pressed',b.dataset.mode===mode);netUI()}
 $('mode').innerHTML=Object.entries(MD).map(([k,m])=>`<button data-mode="${k}">${m[0]}</button>`).join('');$('mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.mode;if(saved){saved=null;$('play').textContent='Oyna'}modeUI();store()};
@@ -1489,8 +1489,14 @@ const LIST=()=>[...CATS.map((n,i)=>[n,Object.keys(W).filter(k=>W[k].cat===i&&(is
 function info(k){if(k==='vest')return{n:'Yelek',p:650,d:'Gövde hasarını azaltır',own:me.arm>=100};if(k==='helm'){return{n:'Yelek ve kask',p:me.arm>=100?350:1000,d:'Kafayı da korur',own:me.arm>=100&&me.helm}}if(ND[k])return{...ND[k],own:me.nd.includes(k)};return{...W[k],own:me.w[W[k].slot]===k}}
 function shop(){$('bm').textContent=fre()?'Ücretsiz':ch_('money')?'Sınırsız para':'$'+me.money;$('shop').innerHTML=LIST().map(([n,L])=>`<h3>${n}</h3>`+L.map(k=>{const o=info(k);return`<button data-b="${k}" class="${o.own?'own':''}" ${o.own||o.p>cash()?'disabled':''}><em>${fre()?'':'$'+o.p}</em><b>${o.n}</b><small>${o.own?'Sende var':o.d}</small></button>`}).join('')).join('')}
 $('shop').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const k=b.dataset.b,o=info(k);if(!canBuy())return closeBuy();if(o.own||o.p>cash())return;if(NT.r===2){ev({t:'buy',k});if(!fre()){tone(.15,900,.06,null,null,'triangle');return}}if(!ch_('money')&&!fre())me.money-=o.p;if(k==='vest')me.arm=100;else if(k==='helm'){me.arm=100;me.helm=true}else if(ND[k])me.nd.push(k);else{const s=W[k].slot;if(fre())dmw[s]=k;else if(me.w[s])dropGun(me,me.w[s]);give(me,k);me.slot=s;me.rl=0;draw_=.35}tone(.15,900,.06,null,null,'triangle');shop()};
-/* Eğilirken yürümek (Ctrl + W) tarayıcıda pencereyi kapatır. Uygulama penceresinde bu engellenir; tarayıcı sekmesinde engellenemediği için çıkmadan önce sorulur. */
-const appW=!matchMedia('(display-mode: browser)').matches;$('ctE').hidden=!appW;
+/* Eğilirken yürümek (Ctrl + W) tarayıcıda pencereyi kapatır. Uygulama penceresinde bu engellenir.
+   Tarayıcı sekmesinde oyun tam ekrana geçer ve klavye kilitlenir (Chrome, Edge, Opera); o zaman Ctrl + W de oyuna gelir.
+   Kilit yoksa çıkmadan önce sorulur. Esc kilitlenmez, tam ekrandan hep çıkarır. */
+const appW=!matchMedia('(display-mode: browser)').matches,kbOK=!appW&&!!(navigator.keyboard&&navigator.keyboard.lock);let kbL=false;
+const KBK=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(c=>'Key'+c).concat([...'0123456789'].map(c=>'Digit'+c),['Tab','Space','ControlLeft','ShiftLeft','AltLeft']);
+function fsGo(){if(!kbOK||coarse||document.fullscreenElement||!document.documentElement.requestFullscreen)return;try{const p=document.documentElement.requestFullscreen({navigationUI:'hide'});p&&p.catch&&p.catch(()=>{})}catch{}}
+document.addEventListener('fullscreenchange',()=>{kbL=false;if(document.fullscreenElement&&kbOK)navigator.keyboard.lock(KBK).then(()=>{kbL=!!document.fullscreenElement},()=>{})});
+$('ctE').hidden=!appW&&!kbOK;if(kbOK)$('ctE').textContent=' (tam ekranda sol Ctrl de olur)';
 addEventListener('beforeunload',e=>{if(playing&&!paused){e.preventDefault();e.returnValue='x'}});
 addEventListener('keydown',e=>{
  if(!playing)return;const c=e.code;
@@ -1549,7 +1555,7 @@ function player(dt){
  const k=cur(me),w=W[k];let f=(key.KeyW||key.ArrowUp?1:0)-(key.KeyS||key.ArrowDown?1:0)-tch.y,r=(key.KeyD||key.ArrowRight?1:0)-(key.KeyA||key.ArrowLeft?1:0)+tch.x;const l=Math.max(1,Math.hypot(f,r));f/=l;r/=l;
  const busy=me.pl>0||me.def>0;let sp=5.9*(w?w.spd:1)*(key.ShiftLeft?.52:1)*(me.crouch>.5?.42:1)*(scoped?(w&&w.scope?.5:.68):1);if(phase==='freeze'||busy)sp=0;
  const s=Math.sin(me.yaw),c=Math.cos(me.yaw);move(me,(-s*f+c*r)*sp,(-c*f-s*r)*sp,dt,key.Space&&phase!=='freeze'&&!busy);
- me.crouch+=((key.KeyC||appW&&key.ControlLeft?1:0)-me.crouch)*Math.min(1,dt*11);
+ me.crouch+=((key.KeyC||(appW||kbL)&&key.ControlLeft?1:0)-me.crouch)*Math.min(1,dt*11);
  if(trig)trigT+=dt;else trigT=0;
  if(!buying&&(trig||mdown&&w&&w.auto)&&!busy&&me.cd<=0){fire(me);trig=false}else if(trigT>.15)trig=false; // hızlı tık kaybolmaz, kısa süre bekletilir
  rescope-=dt;if(autoSc&&rescope<=0){autoSc=false;if(w&&w.scope&&me.rl<=0)scoped=true}
