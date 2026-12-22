@@ -151,7 +151,7 @@ details.cat{background:#0004;border-radius:8px;padding:0 14px;margin:6px 0}detai
 #kst{display:flex;gap:8px;will-change:transform}.ki{flex:0 0 116px;height:86px;border-radius:8px;background:#2d2226;border-bottom:5px solid;display:flex;flex-direction:column;justify-content:center;padding:6px 8px;line-height:1.15}.ki b{font-size:16px}.ki span{font-size:14px;color:#f5dccd}
 .kp{position:absolute;left:50%;top:0;bottom:0;width:3px;background:#ffd27a;transform:translateX(-50%);box-shadow:0 0 8px #ffd27a}
 #kres{text-align:center;display:grid;gap:8px;justify-items:center;max-width:520px}#kres canvas{width:300px;max-width:80vw;border-radius:8px;border:3px solid}#kres b{font-size:22px}#kres button{min-width:160px;background:var(--hot)}
-#telA{display:none}.coarse #telA,body.tel #telA{display:block}
+#jiD{margin:0;font-size:15px;color:#ffd27a}#telA{display:none}.coarse #telA,body.tel #telA{display:block}
 #touch button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1;-webkit-touch-callout:none}#touch button[hidden]{display:none}#touch button svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}#touch button small{font-size:11px;font-weight:600;pointer-events:none;white-space:nowrap}#touch [data-t=fire]:not(#fireL) svg{width:38px;height:38px}#touch button:active{background:#ff5a3c99;border-color:#fff}
 #stick{transform:translate(var(--sx,0),var(--sy,0)) scale(var(--ts,1))!important}#stick.tut{border-color:#fffb}
 #keys{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}#keys h4{grid-column:1/-1;margin:12px 0 2px;font-size:17px;color:#ffd27a}#keys p{grid-column:1/-1;margin:0;font-size:15px;color:#f5dccd}.tk{display:flex;align-items:center;gap:8px;min-height:44px;border-bottom:1px solid #ffffff12}.tk span{flex:1;line-height:1.15}.tk button{flex:0 0 auto;min-width:92px;min-height:38px;padding:0 10px;text-align:center;border-radius:8px;background:#ffffff1a;border:1px solid #ffffff2a;font-weight:700}.tk .bek{background:#ffd27a;color:#1d0b06}
@@ -311,6 +311,9 @@ details.cat{background:#0004;border-radius:8px;padding:0 14px;margin:6px 0}detai
  <button id="tedB" hidden style="width:100%;margin:4px 0 8px">Dokunmatik düğmeleri düzenle</button>
  <details class="cat" id="telA"><summary>Telefon ve tablet</summary>
  <label for="tSn">Dokunma hassasiyeti<input id="tSn" type="range" min="0.3" max="3" step="0.1"></label>
+ <label for="jiM">Jiroskop<select id="jiM" style="min-height:40px;border-radius:6px;background:#3b2a2f;border:0;padding:0 10px"><option value="0">Kapalı</option><option value="1">Sadece nişan alırken</option><option value="2">Her zaman açık</option></select></label>
+ <label for="jiS">Jiroskop hassasiyeti<input id="jiS" type="range" min="0.3" max="5" step="0.1"></label>
+ <p id="jiD" role="status"></p>
  <label for="tAs">Nişan yardımı<input id="tAs" type="checkbox"></label>
  <label for="tLf">Solda ikinci ateş düğmesi<input id="tLf" type="checkbox"></label>
  <label for="tVb">Vurulunca titreşim<input id="tVb" type="checkbox"></label>
@@ -344,7 +347,6 @@ details.cat{background:#0004;border-radius:8px;padding:0 14px;margin:6px 0}detai
  </details>
  <details class="cat"><summary>Ses</summary>
  <label for="vol">Genel ses<input id="vol" type="range" min="0" max="1" step="0.05" value="0.6"></label>
-  <label for="fsv">Ayak sesleri<input id="fsv" type="range" min="0" max="1.5" step="0.05" value="1"></label>
  </details>
  <details class="cat"><summary>Online</summary>
  <label for="sohb">Online sohbet<select id="sohb" style="min-height:40px;border-radius:6px;background:#3b2a2f;border:0;padding:0 10px"><option value="1">Göster</option><option value="0">Gizle</option></select></label>
@@ -1254,7 +1256,7 @@ function move(e,vx,vz,dt,jump){
  e.anim+=e.spd*dt;if(!e.air&&e.spd>3.6&&(e.foot=(e.foot||0)+e.spd*dt)>2.3){e.foot=0;stepS(e);noises.push({x:e.x,z:e.z,g:gr(e),r:15,t:time})}
 }
 /* Ayak sesi: topuk vuruşu ve kum hışırtısı. Düşmanınki çok daha yüksek. Shift ya da eğilerek yürüyen ses çıkarmaz. */
-function stepS(e){if(fsV<=0)return;const M=e===me,v=(M?.26:gr(e)===gr(me)?.5:1.25)*fsV,x=M?null:e.x,z=e.z,s=(e.st_=(e.st_||0)+1)&1;
+function stepS(e){const M=e===me,v=(M?.26:gr(e)===gr(me)?.5:1.25),x=M?null:e.x,z=e.z,s=(e.st_=(e.st_||0)+1)&1;
  noise(v,300+s*70,.075,x,z,'lowpass',1.4,0,M?0:.05);noise(v*.55,2300+R()*900,.05,x,z,'bandpass',1.6,.014,M?0:.04)}
 function tick(e,dt){ // ortak sayaçlar
  if(e.prot>0)e.prot-=dt;if(e===me&&ch_('ammo')||gm!=='bomb'){const k=cur(e);if(W[k]&&W[k].mag)e.am[k][1]=W[k].res}
@@ -1684,7 +1686,7 @@ addEventListener('pagehide',()=>{if(NT.host)for(const p of NT.P)psend(p,{t:'kapa
 
 /* ---------- Kapanma kaydı ----------
    Maç yarıda kapanırsa nedeni bulunabilsin diye son olaylar bu bilgisayarda tutulur, hiçbir yere gönderilmez. Bir sonraki açılışta menüde gösterilir. */
-const SUR='14',KY='baruthatti-kayit';let kyL=[],kyT=0,kyS=0;
+const SUR='15',KY='baruthatti-kayit';let kyL=[],kyT=0,kyS=0;
 function kyYaz(a){try{localStorage.setItem(KY,JSON.stringify({a:a&&NT.r?1:0,s:SUR,t:Date.now(),d:`${gm} ${phase} ${NT.r===1?'kurucu':NT.r===2?'misafir':'tek kişilik'} ${$('fps')?$('fps').textContent:''}`,L:kyL}))}catch{}}
 function kay(x){const n=performance.now();kyL.push(((n-kyS)/1000).toFixed(1)+' sn: '+String(x).slice(0,160));if(kyL.length>30)kyL.shift();if(playing)kyYaz(1)}
 addEventListener('error',e=>kay('hata: '+(e.message||'')+' satır '+(e.lineno||'')));addEventListener('unhandledrejection',e=>kay('hata: '+(e.reason&&e.reason.message||e.reason)));
@@ -1707,12 +1709,12 @@ $('sur').textContent='Sürüm '+SUR;
 /* ---------- Girdi ---------- */
 const key={},tch={x:0,y:0};let mv=0,sens=1,locked=false,lockFail=false,use=false,mdown=false,ctl='auto';
 let nick='',fdI=true,adsT=false,mel='knife';
-let tOp=1,tSz=1,tPos={},tEd=false,chOn=true,lnOn=true,fsV=1,tLn=0;
+let tOp=1,tSz=1,tPos={},tEd=false,chOn=true,lnOn=true,tLn=0;
 let hk=false;const CH={god:false,money:false,ammo:false,buy:false,stop:false,time:false,all:false},ch_=k=>hk&&CH[k]&&!NT.r,cash=()=>ch_('money')||gm!=='bomb'?Infinity:me.money;
 const cleanN=s=>s.replace(/[<>&"'`]/g,'').replace(/\s+/g,' ').trim().slice(0,14),setNick=()=>{NM[0][0]=nick||'Sen';if(me)me.name=NM[0][0]};
-const store=()=>{try{localStorage.setItem('kervansaray',JSON.stringify({sens,vol,diff,gfx,xh,mapId,adsT,ctl,mel,fdI,nick,mode,skin:SKN,ch:CH,hk,to:tOp,tz:tSz,tp:tPos,so:chOn,ln:lnOn,fv:fsV}))}catch{}};
+const store=()=>{try{localStorage.setItem('kervansaray',JSON.stringify({sens,vol,diff,gfx,xh,mapId,adsT,ctl,mel,fdI,nick,mode,skin:SKN,ch:CH,hk,to:tOp,tz:tSz,tp:tPos,so:chOn,ln:lnOn}))}catch{}};
 try{const s=JSON.parse(localStorage.getItem('kervansaray'));if(s){sens=+s.sens||1;vol=s.vol??.6;diff=s.diff??1;gfx=s.gfx||'auto';mapId=s.mapId||mapId;adsT=!!s.adsT;if(['pc','touch'].includes(s.ctl))ctl=s.ctl;if(ME[s.mel])mel=s.mel;if(MD[s.mode])mode=s.mode;if(s.skin)for(const k in s.skin)if(W[k]&&SK[s.skin[k]])SKN[k]=s.skin[k];fdI=s.fdI!==false;if(typeof s.nick==='string')nick=cleanN(s.nick);hk=s.hk===true;if(s.ch)for(const k in CH)CH[k]=s.ch[k]===true;if(s.xh)for(const k in XD)if(typeof s.xh[k]===typeof XD[k])xh[k]=s.xh[k];if(!/^#[0-9a-f]{6}$/i.test(xh.c))xh.c=XD.c;if(!/^[a-z]+$/.test(xh.st))xh.st='dyn';
- if(typeof s.to==='number')tOp=cl(s.to,.15,1);if(typeof s.tz==='number')tSz=cl(s.tz,.7,1.5);chOn=s.so!==false;lnOn=s.ln!==false;if(typeof s.fv==='number')fsV=cl(s.fv,0,1.5);
+ if(typeof s.to==='number')tOp=cl(s.to,.15,1);if(typeof s.tz==='number')tSz=cl(s.tz,.7,1.5);chOn=s.so!==false;lnOn=s.ln!==false;
  if(s.tp&&typeof s.tp==='object')for(const k in s.tp){const v=s.tp[k];if(/^[a-z]+$/.test(k)&&arr(v,2))tPos[k]=[cl(v[0],0,1),cl(v[1],0,1)]}}}catch{}
 $('gfx').value=gfx;$('gfx').onchange=e=>{gfx=e.target.value;store();setQ()};setQ();
 $('sens').value=sens;$('vol').value=vol;
@@ -1732,7 +1734,7 @@ $('sur').onclick=()=>{$('hk').hidden=!$('hk').hidden;$('hkS').textContent='';if(
 $('hkI').onkeydown=async e=>{e.stopPropagation();if(e.key!=='Enter')return;const v=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');e.target.value='';let h='';try{h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('baruthatti:'+v)))].map(x=>x.toString(16).padStart(2,'0')).join('')}catch{}
  if(await paraKod(v,$('hkS')))return;if(h!=='4d768a7de1ba4a36e1399497d9d88d4bfc0321be517c4b59814f72c88065fffa'){$('hkS').textContent='Kod yanlış.';return}hk=!hk;chU();store();$('hkS').textContent=hk?'Deneme hileleri bu bilgisayarda açıldı. Kapatmak için kodu yeniden yaz.':'Deneme hileleri kapatıldı ve gizlendi.'};
 $('ctl').value=ctl;$('ctl').onchange=e=>{ctl=e.target.value;store();if(ctl!=='auto')setMode(ctl==='touch')};
-$('tedB').hidden=!(phone||coarse);document.body.classList.toggle('tel',phone);$('lnS').value=lnOn?'1':'0';$('lnS').onchange=e=>{lnOn=e.target.value==='1';if(!lnOn)tLn=0;store();lnUI()};$('fsv').value=fsV;$('fsv').oninput=e=>{fsV=+e.target.value;store()};
+$('tedB').hidden=!(phone||coarse);document.body.classList.toggle('tel',phone);$('lnS').value=lnOn?'1':'0';$('lnS').onchange=e=>{lnOn=e.target.value==='1';if(!lnOn)tLn=0;store();lnUI()};
 function lnUI(){for(const b of $('touch').querySelectorAll('[data-t^=ln]')){b.hidden=!lnOn;b.classList.toggle('on',(b.dataset.t==='lnL'?-1:1)===tLn)}}lnUI();
 $('sohb').value=chOn?'1':'0';$('sohb').onchange=e=>{chOn=e.target.value==='1';store();chatUI()};
 let lkC=0,lkB=false,lkP=false,fsT=0,nlS=false,lkN=0,lkS=0,lkT=0,mxp=.5,myp=.5,rdown=false,autoSc=false;
@@ -2071,6 +2073,26 @@ async function wkAl(){if(!phone||wkL||!navigator.wakeLock||document.hidden)retur
 function wkBr(){if(wkL){const w=wkL;wkL=null;try{w.release()}catch{}}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&playing&&!paused)wkAl()});
 function telBas(){wkAl();if(!phone||!coarse||!tFs||document.fullscreenElement)return;const r=document.documentElement;if(!r.requestFullscreen)return;fsT=performance.now();try{const p=r.requestFullscreen({navigationUI:'hide'});p&&p.then&&p.then(()=>screen.orientation?.lock?.('landscape')?.catch?.(()=>{}),()=>{})}catch{}}
+/* ---------- Jiroskop: telefonu çevirerek bakış ----------
+   rotationRate derece/saniye: alpha = x, beta = y, gamma = z ekseni (telefon dik tutulurken). Ekran yönüne göre döndürülür.
+   Yatay dönüş yer çekimine göre hesaplanır, telefon yatık da tutulsa doğru çalışır. */
+let jM=0,jS=1.5,jOn=false,jT=0,jG=[0,1,0],jN=0,jIz=0,jW=0;
+{let s=null;try{s=JSON.parse(localStorage.getItem('baruthatti-jiro'))}catch{}if(s&&typeof s==='object'){if([0,1,2].includes(s.m))jM=s.m;if(s.s>=.3&&s.s<=5)jS=s.s}}
+const jKay=()=>{try{localStorage.setItem('baruthatti-jiro',JSON.stringify({m:jM,s:jS}))}catch{}},jYaz=s=>{$('jiD').textContent=s};
+function jOlay(e){const r=e.rotationRate;if(!r||typeof r.alpha!=='number'||typeof r.beta!=='number')return;const n=performance.now(),dt=Math.min(.05,(n-jT)/1000);jT=n;if(!jN){jN=1;jYaz('')}
+ const a=(screen.orientation?.angle??window.orientation??0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a),wr=r.alpha*c-r.beta*s,wu=r.alpha*s+r.beta*c,wz=r.gamma||0,g=e.accelerationIncludingGravity;
+ if(g&&typeof g.x==='number'){let y=g.x*s+g.y*c,z=g.z||0;const l=Math.hypot(y,z);if(l>3){if(y+z<0){y=-y;z=-z}/* iPhone işareti ters verir; ekran hep yukarı bakar */const k=Math.min(1,dt*6);jG[1]+=(y/l-jG[1])*k;jG[2]+=(z/l-jG[2])*k}}
+ if(!jM||!coarse||!playing||paused||buying||tEd||!me||!me.alive||jM===1&&!scoped||document.activeElement?.tagName==='INPUT')return;
+ const w=wu*jG[1]+wz*jG[2],ya=Math.sign(w)*Math.min(Math.abs(w)*1.4,Math.hypot(wu,wz)),h=Math.hypot(ya,wr);if(h<.4)return;
+ const q=dt*Math.PI/180*jS*Math.min(1,h/2)*Math.tan(cam.fov*.00873)/.6494;me.yaw+=ya*q;me.pitch=cl(me.pitch+wr*q,-1.5,1.5)}
+function jBasla(){if(jOn)return;jOn=true;jN=0;jT=performance.now();addEventListener('devicemotion',jOlay);clearTimeout(jW);jW=setTimeout(()=>{if(jOn&&!jN)jYaz('Bu cihazda jiroskop verisi gelmiyor. Tarayıcının hareket sensörü izni kapalı olabilir.')},2500)}
+function jDur(){jOn=false;clearTimeout(jW);removeEventListener('devicemotion',jOlay)}
+/* iPhone her açılışta izin ister ve bunu sadece bir dokunuşun içinde kabul eder */
+function jIste(){if(!jM||!coarse&&!phone||jOn||jIz)return;const D=window.DeviceMotionEvent;if(!D)return jYaz('Bu tarayıcı jiroskopu desteklemiyor.');if(typeof D.requestPermission!=='function')return jBasla();
+ jIz=1;D.requestPermission().then(r=>{if(r==='granted'){jIz=0;if(jM)jBasla()}else{jIz=2;jYaz('Hareket sensörü izni verilmedi. İzin için sayfayı kapatıp yeniden aç.')}},()=>{jIz=0})}
+for(const t of['click','touchend'])document.addEventListener(t,jIste,true);
+$('jiM').value=jM;$('jiS').value=jS;$('jiM').onchange=e=>{jM=+e.target.value;jKay();jYaz('');if(jM){if(jIz===2)jIz=0;jIste()}else jDur()};$('jiS').oninput=e=>{jS=+e.target.value;jKay()};
+if(typeof window.DeviceMotionEvent?.requestPermission!=='function')jIste();
 /* ---------- Oyuncu güncelleme ---------- */
 function player(dt){
  if(chatO){mdown=false;trig=false}
