@@ -1621,7 +1621,7 @@ for(const k in CH){const b=$('c-'+k);b.checked=CH[k];b.onchange=()=>{CH[k]=b.che
 function chU(){$('chs').hidden=!hk;$('cht').hidden=!hk||!Object.values(CH).some(Boolean)}chU();
 $('sur').onclick=()=>{$('hk').hidden=!$('hk').hidden;$('hkS').textContent='';if(!$('hk').hidden)$('hkI').focus()};
 $('hkI').onkeydown=async e=>{e.stopPropagation();if(e.key!=='Enter')return;const v=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');e.target.value='';let h='';try{h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('baruthatti:'+v)))].map(x=>x.toString(16).padStart(2,'0')).join('')}catch{}
- if(h!=='4d768a7de1ba4a36e1399497d9d88d4bfc0321be517c4b59814f72c88065fffa'){$('hkS').textContent='Kod yanlış.';return}hk=!hk;chU();store();$('hkS').textContent=hk?'Deneme hileleri bu bilgisayarda açıldı. Kapatmak için kodu yeniden yaz.':'Deneme hileleri kapatıldı ve gizlendi.'};
+ if(await paraKod(v,$('hkS')))return;if(h!=='4d768a7de1ba4a36e1399497d9d88d4bfc0321be517c4b59814f72c88065fffa'){$('hkS').textContent='Kod yanlış.';return}hk=!hk;chU();store();$('hkS').textContent=hk?'Deneme hileleri bu bilgisayarda açıldı. Kapatmak için kodu yeniden yaz.':'Deneme hileleri kapatıldı ve gizlendi.'};
 $('ctl').value=ctl;$('ctl').onchange=e=>{ctl=e.target.value;store();if(ctl!=='auto')setMode(ctl==='touch')};
 $('tedB').hidden=!(phone||coarse);$('lnS').value=lnOn?'1':'0';$('lnS').onchange=e=>{lnOn=e.target.value==='1';if(!lnOn)tLn=0;store();lnUI()};$('fsv').value=fsV;$('fsv').oninput=e=>{fsV=+e.target.value;store()};
 function lnUI(){$('lnK').hidden=!lnOn;for(const b of $('touch').querySelectorAll('[data-t^=ln]')){b.hidden=!lnOn;b.classList.toggle('on',(b.dataset.t==='lnL'?-1:1)===tLn)}}lnUI();
@@ -1699,12 +1699,15 @@ $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){tabG(b.dataset.ta
 function invUI(){const nk=Object.keys(ME).filter(melOK).length,ns=allU()?'Hepsi':Object.keys(PG.own).length,c=(a,b)=>`<div><b>${a}</b><small>${b}</small></div>`;
  $('invH').innerHTML=c(lvOf(PG.xp),rank_(lvOf(PG.xp)))+c(nk+' / '+Object.keys(ME).length,'yakın dövüş')+c(ns,'kaplama')+c(PG.au,'altın');klUI()}
 /* Kilit kodu: yalnızca bıçakları ve kaplamaları açar, hilelerle ilgisi yoktur */
+const PRH='4dc3fd1d338d481902c363298fb50bfec5da0e87b4a172ac9844a70255df5c3d';
+async function paraKod(v,S){let h='';try{h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('baruthatti-para:'+v)))].map(x=>x.toString(16).padStart(2,'0')).join('')}catch{}if(h!==PRH)return false;
+ PG.au+=10000;pSave();pfUI();let x='';if(playing&&me&&!NT.r){me.money=16000;x=' Maç paran da 16.000 dolar oldu.'}S.dataset.e='1';S.textContent='+10.000 altın eklendi.'+x;[523,659,784,1047].forEach((f,j)=>tone(.18,f,.22,null,null,'triangle',0,j*.08));return true}
 const KLH='d458615a334100a44f986a92342f2b710f7e7214bd5e7615549f72264894208d';
 function klUI(){$('kltF').hidden=PG.ul===1;$('kltX').hidden=PG.ul!==1;if(PG.ul===1)$('kltS').textContent='Bütün bıçaklar ve kaplamalar açık.';else if($('kltS').dataset.e!=='1')$('kltS').textContent=''}
 function klYen(){if(!hk||!CH.all){for(const q in SKN)if(!skOK(q,SKN[q]))delete SKN[q];if(!melOK(mel))mel='knife'}if(playing&&me)me.w[3]=mel;vk='';store();pfUI();mlUI();skUI(1)}
 async function klGir(){const i=$('kltI'),v=i.value.replace(/[ıİ]/g,'I').replace(/[çÇ]/g,'C').replace(/[şŞ]/g,'S').replace(/[ğĞ]/g,'G').replace(/[üÜ]/g,'U').replace(/[öÖ]/g,'O').toUpperCase().replace(/[^A-Z0-9]/g,'');i.value='';if(!v)return;let h='';
  try{h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('baruthatti-kilit:'+v)))].map(x=>x.toString(16).padStart(2,'0')).join('')}catch{}
- const S=$('kltS');if(h===KLH){PG.ul=1;pSave();S.dataset.e='';klYen();[659,784,988].forEach((f,j)=>tone(.18,f,.25,null,null,'triangle',0,j*.1))}else{S.dataset.e='1';S.textContent='Kod yanlış.'}}
+ const S=$('kltS');if(await paraKod(v,S))return;if(h===KLH){PG.ul=1;pSave();S.dataset.e='';klYen();[659,784,988].forEach((f,j)=>tone(.18,f,.25,null,null,'triangle',0,j*.1))}else{S.dataset.e='1';S.textContent='Kod yanlış.'}}
 $('kltG').onclick=klGir;$('kltI').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')klGir()};$('kltI').onkeyup=e=>e.stopPropagation();
 $('kltX').onclick=()=>{PG.ul=0;pSave();$('kltS').dataset.e='';klYen()};
 function roll(C){let r=R()*100,t=0;for(;t<4;t++){r-=C.o[t];if(r<0)break}if(t===4)return{k:pick(Object.keys(ME)),s:pick(KNS),t:4};return{k:pick(C.w||guns()),s:pick(TIER[t][2]),t}}
