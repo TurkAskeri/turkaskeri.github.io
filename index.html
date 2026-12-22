@@ -1621,7 +1621,7 @@ for(const k in CH){const b=$('c-'+k);b.checked=CH[k];b.onchange=()=>{CH[k]=b.che
 function chU(){$('chs').hidden=!hk;$('cht').hidden=!hk||!Object.values(CH).some(Boolean)}chU();
 $('sur').onclick=()=>{$('hk').hidden=!$('hk').hidden;$('hkS').textContent='';if(!$('hk').hidden)$('hkI').focus()};
 $('hkI').onkeydown=async e=>{e.stopPropagation();if(e.key!=='Enter')return;const v=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');e.target.value='';let h='';try{h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('baruthatti:'+v)))].map(x=>x.toString(16).padStart(2,'0')).join('')}catch{}
- if(h!=='f4e2f8619b750ec02ea9af4bb3a7d412140eee6ebfa3a2da6b6f261e50ea59b3'){$('hkS').textContent='Kod yanlış.';return}hk=!hk;chU();store();$('hkS').textContent=hk?'Deneme hileleri bu bilgisayarda açıldı. Kapatmak için kodu yeniden yaz.':'Deneme hileleri kapatıldı ve gizlendi.'};
+ if(h!=='4d768a7de1ba4a36e1399497d9d88d4bfc0321be517c4b59814f72c88065fffa'){$('hkS').textContent='Kod yanlış.';return}hk=!hk;chU();store();$('hkS').textContent=hk?'Deneme hileleri bu bilgisayarda açıldı. Kapatmak için kodu yeniden yaz.':'Deneme hileleri kapatıldı ve gizlendi.'};
 $('ctl').value=ctl;$('ctl').onchange=e=>{ctl=e.target.value;store();if(ctl!=='auto')setMode(ctl==='touch')};
 $('tedB').hidden=!(phone||coarse);$('lnS').value=lnOn?'1':'0';$('lnS').onchange=e=>{lnOn=e.target.value==='1';if(!lnOn)tLn=0;store();lnUI()};$('fsv').value=fsV;$('fsv').oninput=e=>{fsV=+e.target.value;store()};
 function lnUI(){$('lnK').hidden=!lnOn;for(const b of $('touch').querySelectorAll('[data-t^=ln]')){b.hidden=!lnOn;b.classList.toggle('on',(b.dataset.t==='lnL'?-1:1)===tLn)}}lnUI();
