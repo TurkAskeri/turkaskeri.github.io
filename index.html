@@ -1686,7 +1686,7 @@ addEventListener('pagehide',()=>{if(NT.host)for(const p of NT.P)psend(p,{t:'kapa
 
 /* ---------- Kapanma kaydı ----------
    Maç yarıda kapanırsa nedeni bulunabilsin diye son olaylar bu bilgisayarda tutulur, hiçbir yere gönderilmez. Bir sonraki açılışta menüde gösterilir. */
-const SUR='1.6',KY='baruthatti-kayit';let kyL=[],kyT=0,kyS=0;
+const SUR='1.7',KY='baruthatti-kayit';let kyL=[],kyT=0,kyS=0;
 function kyYaz(a){try{localStorage.setItem(KY,JSON.stringify({a:a&&NT.r?1:0,s:SUR,t:Date.now(),d:`${gm} ${phase} ${NT.r===1?'kurucu':NT.r===2?'misafir':'tek kişilik'} ${$('fps')?$('fps').textContent:''}`,L:kyL}))}catch{}}
 function kay(x){const n=performance.now();kyL.push(((n-kyS)/1000).toFixed(1)+' sn: '+String(x).slice(0,160));if(kyL.length>30)kyL.shift();if(playing)kyYaz(1)}
 addEventListener('error',e=>kay('hata: '+(e.message||'')+' satır '+(e.lineno||'')));addEventListener('unhandledrejection',e=>kay('hata: '+(e.reason&&e.reason.message||e.reason)));
@@ -1889,7 +1889,11 @@ function invUI(){const nk=Object.keys(ME).filter(melOK).length,ns=allU()?'Hepsi'
  $('invH').innerHTML=c(lvOf(PG.xp),rank_(lvOf(PG.xp)))+c(nk+' / '+Object.keys(ME).length,'yakın dövüş')+c(ns,'kaplama')+c(PG.au,'altın');klUI()}
 /* Kilit kodu: yalnızca bıçakları ve kaplamaları açar, hilelerle ilgisi yoktur */
 const PRH='4dc3fd1d338d481902c363298fb50bfec5da0e87b4a172ac9844a70255df5c3d';
-async function paraKod(v,S){let h='';try{h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('baruthatti-para:'+v)))].map(x=>x.toString(16).padStart(2,'0')).join('')}catch{}if(h!==PRH)return false;
+const HDK='baruthatti-hediye',HDH='4a60e4cd58c75c848dabd33550ff9aaccc936fab72d49b8ab4d5cc2e0a091bb4';let hdU=false;try{hdU=localStorage.getItem(HDK)==='1'}catch{}
+async function paraKod(v,S){let h='';try{h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('baruthatti-para:'+v)))].map(x=>x.toString(16).padStart(2,'0')).join('')}catch{}
+ if(h===HDH){try{hdU=hdU||localStorage.getItem(HDK)==='1'}catch{}if(hdU){S.dataset.e='1';S.textContent='Bu kod burada zaten kullanıldı.';return true}hdU=true;try{localStorage.setItem(HDK,'1')}catch{}
+  PG.au+=2000;pSave();pfUI();S.dataset.e='1';S.textContent='+2.000 altın eklendi. Kasaların hayırlı olsun!';[523,659,784].forEach((f,j)=>tone(.18,f,.22,null,null,'triangle',0,j*.08));return true}
+ if(h!==PRH)return false;
  PG.au+=10000;pSave();pfUI();let x='';if(playing&&me&&!NT.r){me.money=16000;x=' Maç paran da 16.000 dolar oldu.'}S.dataset.e='1';S.textContent='+10.000 altın eklendi.'+x;[523,659,784,1047].forEach((f,j)=>tone(.18,f,.22,null,null,'triangle',0,j*.08));return true}
 const KLH='d458615a334100a44f986a92342f2b710f7e7214bd5e7615549f72264894208d';
 function klUI(){$('kltF').hidden=PG.ul===1;$('kltX').hidden=PG.ul!==1;if(PG.ul===1)$('kltS').textContent='Bütün bıçaklar ve kaplamalar açık.';else if($('kltS').dataset.e!=='1')$('kltS').textContent=''}
