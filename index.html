@@ -172,7 +172,7 @@ details.cat{background:#0004;border-radius:8px;padding:0 14px;margin:6px 0}detai
 #tabs button[aria-selected=true]{background:linear-gradient(180deg,#ff8a5c,#e8462b);color:#1d0b06;box-shadow:0 4px 14px #ff5a3c66}
 .tab{animation:tbIn .18s ease-out}@keyframes tbIn{from{opacity:0;transform:translateY(6px)}}
 .tab>p{font-size:18px;margin:2px 2px 12px;color:#f5dccd;max-width:36em}
-#opts,#klt{background:#2a1c21e8;border:1px solid #ffffff17;border-radius:14px}
+#opts,#klt,#kyt{background:#2a1c21e8;border:1px solid #ffffff17;border-radius:14px}
 #opts{padding:14px 16px 2px;margin-bottom:12px}
 #opts .md,#opts .nr{color:#f5dccd;font-size:15px;letter-spacing:.5px}
 .row button{border-radius:10px;background:#ffffff14;border:1px solid #ffffff10;text-align:center}
@@ -187,7 +187,7 @@ details.cat{background:#0004;border-radius:8px;padding:0 14px;margin:6px 0}detai
 #invH{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
 #invH div{background:linear-gradient(135deg,#3a2a2f,#2a1c21);border:1px solid #ffffff1c;border-radius:12px;padding:8px 6px;text-align:center;line-height:1.15}
 #invH b{display:block;font-size:24px;color:#ffd27a}#invH small{color:#f5dccd;font-size:14px}
-#klt{padding:12px 14px;margin:0 0 10px;display:grid;gap:6px}#klt b{font-size:20px}#klt small{color:#f5dccd;font-size:14px;line-height:1.3}
+#klt,#kyt{padding:12px 14px;margin:0 0 10px;display:grid;gap:6px}#klt b,#kyt b{font-size:20px}#kyt input{text-transform:none;letter-spacing:0}#kyA{border-radius:10px;background:#ffffff1f;text-align:center}#klt small,#kyt small{color:#f5dccd;font-size:14px;line-height:1.3}
 .kl{display:flex;gap:8px}.kl input{flex:1;min-width:0;min-height:44px;border-radius:10px;background:#3b2a2f;border:0;padding:0 12px;color:#fff;user-select:text;-webkit-user-select:text;text-transform:uppercase;letter-spacing:1px}
 .kl button{flex:0 0 auto;min-width:80px;background:var(--hot);color:#1d0b06;text-align:center;border-radius:10px}
 #mf{margin-top:16px;text-align:center;opacity:.8}#setg{margin-top:0}#setg .sh{display:none}
@@ -269,6 +269,7 @@ details.cat{background:#0004;border-radius:8px;padding:0 14px;margin:6px 0}detai
  <section id="tbO" class="tab" role="tabpanel"></section>
  <section id="tbE" class="tab" role="tabpanel" hidden><div id="invH"></div>
   <div id="klt"><b>Kilit kodu</b><small>Kod girilince bütün bıçaklar ve kaplamalar açılır. Seviyen, altının ve XP'n aynen kalır; sadece görünüm açılır.</small><div class="kl" id="kltF"><input id="kltI" maxlength="20" placeholder="Kodu yaz" autocomplete="off" spellcheck="false" aria-label="Kilit kodu" enterkeyhint="go"><button id="kltG">Aç</button></div><small id="kltS" role="status"></small><button id="kltX" hidden>Kilitleri geri kapat</button></div>
+  <div id="kyt"><b>İlerlemeni taşı</b><small>İlerlemen sadece bu tarayıcıda durur. Başka tarayıcıda ya da cihazda devam etmek için kayıt kodunu kopyala, orada aşağıdaki kutuya yapıştır. Kodu bir yere kaydedersen yedeğin de olur.</small><button id="kyA">Kayıt kodumu kopyala</button><div class="kl"><input id="kyI" placeholder="Kayıt kodunu yapıştır" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Kayıt kodu" enterkeyhint="go"><button id="kyG">Yükle</button></div><small id="kyD" role="status"></small></div>
  </section>
  <section id="tbS" class="tab" role="tabpanel" hidden><div id="stB"></div><button id="stR">İstatistikleri sıfırla</button><small>Bu cihazda oynanan maçlar sayılır, online maçlar da dahil. Poligon ve hileli maçlar sayılmaz.</small></section>
  <section id="tbA" class="tab" role="tabpanel" hidden></section>
@@ -1686,7 +1687,7 @@ addEventListener('pagehide',()=>{if(NT.host)for(const p of NT.P)psend(p,{t:'kapa
 
 /* ---------- Kapanma kaydı ----------
    Maç yarıda kapanırsa nedeni bulunabilsin diye son olaylar bu bilgisayarda tutulur, hiçbir yere gönderilmez. Bir sonraki açılışta menüde gösterilir. */
-const SUR='1.7',KY='baruthatti-kayit';let kyL=[],kyT=0,kyS=0;
+const SUR='1.8',KY='baruthatti-kayit';let kyL=[],kyT=0,kyS=0;
 function kyYaz(a){try{localStorage.setItem(KY,JSON.stringify({a:a&&NT.r?1:0,s:SUR,t:Date.now(),d:`${gm} ${phase} ${NT.r===1?'kurucu':NT.r===2?'misafir':'tek kişilik'} ${$('fps')?$('fps').textContent:''}`,L:kyL}))}catch{}}
 function kay(x){const n=performance.now();kyL.push(((n-kyS)/1000).toFixed(1)+' sn: '+String(x).slice(0,160));if(kyL.length>30)kyL.shift();if(playing)kyYaz(1)}
 addEventListener('error',e=>kay('hata: '+(e.message||'')+' satır '+(e.lineno||'')));addEventListener('unhandledrejection',e=>kay('hata: '+(e.reason&&e.reason.message||e.reason)));
@@ -1902,6 +1903,23 @@ async function klGir(){const i=$('kltI'),v=i.value.replace(/[ıİ]/g,'I').replac
  try{h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('baruthatti-kilit:'+v)))].map(x=>x.toString(16).padStart(2,'0')).join('')}catch{}
  const S=$('kltS');if(await paraKod(v,S))return;if(h===KLH){PG.ul=1;pSave();S.dataset.e='';klYen();[659,784,988].forEach((f,j)=>tone(.18,f,.25,null,null,'triangle',0,j*.1))}else{S.dataset.e='1';S.textContent='Kod yanlış.'}}
 $('kltG').onclick=klGir;$('kltI').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')klGir()};$('kltI').onkeyup=e=>e.stopPropagation();
+/* Kayıt kodu: seviye, altın, kaplamalar, istatistik, isim ve seçili görünümler. Hile ayarları ve cihaza özel ayarlar girmez.
+   Biçim: BH1.<z: sıkıştırılmış | d: düz><base64url>.<kontrol sayısı> */
+const kyC=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return(h>>>0).toString(36)},
+ kyPipe=async(b,S)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(S)).arrayBuffer());
+async function kyKod(){let b=new TextEncoder().encode(JSON.stringify({p:PG,h:hdU?1:0,n:nick,m:mel,s:SKN})),z='d';try{b=await kyPipe(b,new CompressionStream('deflate-raw'));z='z'}catch{}
+ let q='';for(const x of b)q+=String.fromCharCode(x);q=z+btoa(q).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');return'BH1.'+q+'.'+kyC(q)}
+async function kyCoz(v){const m=/^BH1\.([zd])([\w-]+)\.([a-z0-9]+)$/.exec(v.replace(/\s+/g,''));if(!m||v.length>40000||kyC(m[1]+m[2])!==m[3])return null;
+ try{let b=Uint8Array.from(atob(m[2].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));if(m[1]==='z')b=await kyPipe(b,new DecompressionStream('deflate-raw'));
+  const o=JSON.parse(new TextDecoder().decode(b));return o&&o.p&&typeof o.p==='object'&&Number.isFinite(o.p.xp)&&Number.isFinite(o.p.au)?o:null}catch{return null}}
+let kyO=null;const kyOz=p=>`Seviye ${lvOf(Math.max(0,p.xp))}, ${trS(Math.max(0,p.au))} altın, ${Object.keys(p.own||{}).length} kaplama`,kyS_=s=>{$('kyD').textContent=s},kySil=()=>{kyO=null;$('kyG').textContent='Yükle'};
+$('kyA').onclick=async()=>{const k=await kyKod();kySil();let ok=false;try{await navigator.clipboard.writeText(k);ok=true}catch{}
+ if(ok)kyS_('Kopyalandı ('+kyOz(PG)+'). Kendine mesaj atıp sakla. Kod şu anki halini tutar, sonra kazandıkların için yeni kod al.');else{$('kyI').value=k;$('kyI').focus();$('kyI').select();kyS_('Kod aşağıdaki kutuda seçili, kendin kopyala.')}};
+$('kyG').onclick=async()=>{if(playing){kyS_('Maç sırasında yüklenemez, önce ana menüye dön.');return}
+ if(!kyO){const v=$('kyI').value;if(!v.trim())return;const o=await kyCoz(v);if(!o){kyS_('Kod eksik ya da bozuk. Tamamını kopyaladığından emin ol.');return}kyO=o;$('kyG').textContent='Evet, yükle';kyS_('Gelecek kayıt: '+kyOz(o.p)+'. Buradaki kayıt silinecek: '+kyOz(PG)+'.');return}
+ const o=kyO;kySil();try{let a={};try{a=JSON.parse(localStorage.getItem('kervansaray'))||{}}catch{}a.nick=String(o.n||'').slice(0,40);a.mel=o.m;a.skin=o.s;
+  localStorage.setItem('kervansaray',JSON.stringify(a));localStorage.setItem(PK,JSON.stringify(o.p));if(o.h===1)localStorage.setItem(HDK,'1');location.reload()}catch{kyS_('Bu tarayıcı kayıt tutmaya izin vermiyor. Gizli pencerede olabilirsin.')}};
+$('kyI').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')$('kyG').click()};$('kyI').onkeyup=e=>e.stopPropagation();$('kyI').oninput=()=>{kySil();kyS_('')};
 $('kltX').onclick=()=>{PG.ul=0;pSave();$('kltS').dataset.e='';klYen()};
 function roll(C){let r=R()*100,t=0;for(;t<4;t++){r-=C.o[t];if(r<0)break}if(t===4)return{k:pick(Object.keys(ME)),s:pick(KNS),t:4};return{k:pick(C.w||guns()),s:pick(TIER[t][2]),t}}
 function kasUI(){const L=$('kasL');if(!L)return;L.replaceChildren(...Object.entries(CASES).map(([id,C])=>{const d=document.createElement('div');d.className='kc';
