@@ -372,7 +372,12 @@ details.cat{background:#0004;border-radius:8px;padding:0 14px;margin:6px 0}detai
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-if(!window.THREE){document.getElementById('sub').textContent='3D kütüphanesi yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.';document.getElementById('play').disabled=true}
+/* Tarayıcı 3B çizimi kapattıysa (ekran kartı bölümü çökünce olur) oyun kurulamaz; sebebini ve çözümünü yaz */
+const glVar=(()=>{try{const g=document.createElement('canvas').getContext('webgl');if(!g)return false;const x=g.getExtension('WEBGL_lose_context');if(x)x.loseContext();return true}catch{return false}})();
+if(!glVar){const d=document.createElement('div');d.setAttribute('role','alert');d.style.cssText='position:fixed;inset:0;z-index:9999;display:grid;place-content:center;gap:14px;padding:24px;background:#1b1216;color:#fff;font-size:19px;line-height:1.5;overflow:auto';
+ d.innerHTML='<b style="font-size:28px">Tarayıcın 3B çizimi kapatmış</b><span style="max-width:560px">Oyun bu yüzden açılamıyor. İlerlemen duruyor, bir şey silme.<br><br>1. Tarayıcıyı bütün pencereleriyle tamamen kapatıp yeniden aç.<br>2. Olmazsa tarayıcı ayarlarında "donanım hızlandırma"yı aç.<br>3. Yine olmazsa bilgisayarı ya da telefonu yeniden başlat.</span><button style="justify-self:start;padding:12px 22px;border:0;border-radius:10px;background:#ff5a36;color:#1d0b06;font:inherit;cursor:pointer">Yeniden dene</button>';
+ d.querySelector('button').onclick=()=>location.reload();document.body.append(d)}
+else if(!window.THREE){document.getElementById('sub').textContent='3D kütüphanesi yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.';document.getElementById('play').disabled=true}
 else{
 const $=i=>document.getElementById(i),R=Math.random,cl=(v,a,b)=>v<a?a:v>b?b:v,pick=a=>a[Math.floor(R()*a.length)];
 {const mv=(p,L)=>{for(const i of L)if($(i))$(p).append($(i))};mv('tbO',['sub','kr','sum','opts','nl','play','tsw','quit','full','instB','instT']);mv('tbE',['mls','skn','kas','klt']);mv('tbA',['setg','chs']);mv('mf',['sur','hk'])}
@@ -1483,7 +1488,10 @@ function defused(b){if(NT.r===2){b.def=0;return ev({t:'coz'})}ev({t:'coz'});b.mo
 const NV=6,NT={st:'bos',r:0,host:false,P:[],id:0,n:20,go:null,ap:null,nid:0,sT:0,dT:0,sN:0,code:'',m:'',tr:0,lb:null,run:false,ws:null,seq:0};
 const n2=v=>Math.round(v*100)/100,n3=v=>Math.round(v*1e3)/1e3,num=(...a)=>a.every(v=>typeof v==='number'&&isFinite(v)&&Math.abs(v)<1e7),arr=(a,n)=>Array.isArray(a)&&a.length===n&&num(...a),ix=e=>ents.indexOf(e);
 const NP='baruthatti-',KA='ABCDEFGHJKMNPQRSTUVWXYZ23456789',rnd=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(v=>KA[v%KA.length]).join('');
-const ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}];
+/* Aktarma (TURN) sunucusu: ağı doğrudan bağlantıya izin vermeyenler için. PeerJS'in ücretsiz sunucuları kapandı.
+   Yenisi alınınca buraya yazılır, örnek: [{urls:['turn:ADRES:3478','turn:ADRES:443?transport=tcp'],username:'AD',credential:'SIFRE'}] */
+const TRN=[];
+const ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},...TRN];
 const LM=['bomb','dm','ffa','gg','range'],BN=['Baran','Deniz','Ece','Mert','Kuzgun','Yaman','Selin','Atlas','Rüya','Umut'];
 function psend(p,o){const c=p&&p.ev;if(c&&c.readyState==='open')try{c.send(JSON.stringify(o))}catch{}}
 // ev: maç olayı. Kurandan herkese, katılandan kurana gider. ex: gönderilmeyecek kişi
@@ -1525,7 +1533,7 @@ function lbUI(){
  $('lbN').textContent=rg?'Poligonda takım ve bot yok, odadaki oyuncular birlikte atış yapar.':h?(lbWhy()||(DL&&!lbBots()&&lbN(0)+lbN(1)===2?'Bot yok, teke tek oynayacaksınız.':'')):`${MD[L.mode][0]}${DL?`, ${L.n} leş`:''}. Harita: ${(MAPS[L.map]||MAPS.kervan).n}.${lbBots()?` Botlar: ${['kolay','normal','zor'][L.diff]}.`:''}`}
 function netUI(){
  const s=NT.st,on=mode==='on',O=$('opts'),L=NT.lb,lob=!!L&&(s==='oda'||s==='bagli');O.dataset.n=s==='bos'?'bos':NT.host?'h':'g';O.dataset.lm=L?L.mode:'';
- $('netS').textContent=NT.m||(s==='bos'?'Oda kur ya da arkadaşının kodunu yaz.':s==='katil'?'Bağlanılıyor.':NT.host?(NT.P.some(p=>p.ok)?'Herkes hazırsa maçı başlat.':'Arkadaşların bu kodu yazınca lobiye girer.'):NT.run?'Odada bir maç sürüyor. Bitince lobiye döneceksiniz.':'Lobidesin. Maçı odayı kuran başlatır.');
+ $('netS').textContent=NT.m||(s==='bos'?'Oda kur ya da arkadaşının kodunu yaz.':s==='katil'?'Bağlanılıyor.':NT.host?(NT.P.some(p=>p.ok)?'Herkes hazırsa maçı başlat.':'Arkadaşların bu kodu yazınca lobiye girer. Onlar girene kadar bu sayfa önde açık kalsın.'):NT.run?'Odada bir maç sürüyor. Bitince lobiye döneceksiniz.':'Lobidesin. Maçı odayı kuran başlatır.');
  $('netI').hidden=s!=='bos';$('netR').hidden=!NT.code||!lob;$('netC').textContent=NT.code;$('netX').hidden=s==='bos';$('netX').textContent=s==='katil'?'Vazgeç':NT.host?'Odayı kapat':'Odadan çık';$('netL').hidden=!lob;if(lob&&!playing)lbUI();
  const p=$('play');if(playing){p.disabled=false;return}if(on){p.textContent=!lob?'Önce oda kur ya da katıl':!NT.host?'Kurucu bekleniyor':over?'Yeniden oyna':'Maçı başlat';p.disabled=!lob||!NT.host||!!lbWhy()}else{p.disabled=false;if(/^(Önce|Kurucu|Maçı b)/.test(p.textContent))p.textContent='Oyna'}}
 function netSay(m){NT.m=m;netUI()}
@@ -1553,7 +1561,7 @@ function netWs(id,open,on,bad){
 const NOWS='Eşleşme sunucusuna ulaşılamadı. İnternetini kontrol et. Oyunu claude.ai sayfasında açtıysan online mod orada çalışmaz, uygulamayı kullan.';
 function mkPeer(src){const p={id:NT.host?++NT.seq:0,src,name:'Oyuncu',mel:'knife',out:[],q:[],off:null,rn:0,ping:0,last:performance.now(),ok:false,in:false,e:null},pc=p.pc=new RTCPeerConnection({iceServers:ICE});
  pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed')pLost(p)};pc.ondatachannel=e=>netCh(p,e.channel);NT.P.push(p);return p}
-function pLost(p,m){if(!NT.P.includes(p))return;if(NT.host)nGone(p);else netOff(m||(p.ok?'Odayla bağlantı koptu.':'Bağlantı kurulamadı. İkinizden birinin ağı buna izin vermiyor olabilir.'))}
+function pLost(p,m){if(!NT.P.includes(p))return;if(NT.host)nGone(p);else if(!p.ok&&NT.fail)NT.fail(1);else netOff(m||(p.ok?'Odayla bağlantı koptu.':'Bağlantı kurulamadı. İkinizden birinin ağı buna izin vermiyor olabilir.'))}
 const netIce=pc=>pc.iceGatheringState==='complete'?Promise.resolve():new Promise(r=>{setTimeout(r,3500);pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete')r()})});
 function netCh(p,c){if(c.label==='olay'){p.ev=c;c.onopen=()=>{if(NT.P.includes(p))netOn(p)};c.onclose=()=>pLost(p)}else p.fs=c;
  c.onmessage=e=>{if(!NT.P.includes(p)||typeof e.data!=='string'||e.data.length>40000)return;let j;try{j=JSON.parse(e.data)}catch{return}if(j&&typeof j==='object'){p.last=performance.now();try{netMsg(p,j)}catch(x){console.error(x)}}}}
@@ -1563,15 +1571,20 @@ function netPing(){clearInterval(NT.pi);NT.pi=setInterval(()=>{const n=performan
 function hostOpen(first){const code=NT.code;netWs(NP+code,()=>{NT.st='oda';netSay('')},async j=>{
   if(j.type!=='OFFER'||!j.payload||!j.payload.sdp||NT.P.length>8||NT.P.some(p=>p.src===j.src))return;const p=mkPeer(j.src),pc=p.pc;
   try{await pc.setRemoteDescription({type:'offer',sdp:String(j.payload.sdp.sdp)});await pc.setLocalDescription(await pc.createAnswer());await netIce(pc);if(NT.ws&&NT.P.includes(p))NT.ws.send(JSON.stringify({type:'ANSWER',dst:j.src,payload:{sdp:{type:'answer',sdp:pc.localDescription.sdp},type:'data',connectionId:j.payload.connectionId}}))}catch{nGone(p)}},
- ok=>{if(first&&!ok)return netOff(NOWS);const my=NT.tr;if(!NT.P.some(p=>p.ok))netSay('Eşleşme sunucusu koptu, yeniden bağlanılıyor.');setTimeout(()=>{if(my===NT.tr&&NT.host)hostOpen(false)},6000)})}
+ ok=>{if(first&&!ok)return netOff(NOWS);const my=NT.tr;if(!NT.P.some(p=>p.ok))netSay('Eşleşme sunucusu koptu, yeniden bağlanılıyor.');setTimeout(()=>{if(my===NT.tr&&NT.host)hostOpen(false)},2500)})}
 function netHost(){audio();netOff();if(!window.RTCPeerConnection)return netSay('Bu pencere online bağlantıyı desteklemiyor.');
  NT.host=true;NT.id=0;NT.seq=0;NT.st='oda';NT.code=rnd(6);NT.lb={mode:'dm',map:mapId,diff,n:20,sl:Array(10).fill(0)};lbPut(0,nick||'Kurucu',$('side').querySelector('[aria-pressed=true]').dataset.side==='T'?0:1);netPing();netSay('Oda açılıyor.');hostOpen(true)}
 function netJoin(){const k=$('netK').value.toUpperCase().replace(/[^A-Z0-9]/g,'');audio();netOff();if(!window.RTCPeerConnection)return netSay('Bu pencere online bağlantıyı desteklemiyor.');if(k.length!==6)return netSay('Oda kodu altı karakterdir. Kodu kontrol et.');
- NT.st='katil';NT.pi=0;const my=NT.tr;netUI();
+ netTry(k,1)}
+const NOCV='Odadan cevap gelmedi. Kodu kontrol et. Kod doğruysa odayı kuran kişi oyunu açık ve önde tutsun, sonra yeniden dene.',NOOD='Bu kodla açık bir oda bulunamadı. Kodu kontrol et.',
+ NOBG='İki cihazın ağı doğrudan bağlanmaya izin vermiyor. İkiniz aynı Wi-Fi ağına ya da birinizin telefonundan açılan internete bağlanıp yeniden deneyin. VPN açıksa kapatın.';
+/* Odaya girme: olmazsa kendiliğinden bir kere daha dener, sonra sebebini yazar */
+function netTry(k,n){netOff();NT.st='katil';NT.pi=0;const my=NT.tr;let why=NOCV;netSay(n>1?'Olmadı, yeniden deneniyor.':'Oda aranıyor.');
+ const fail=NT.fail=w=>{if(my!==NT.tr||NT.st!=='katil')return;if(w===1)w=NOBG;if(n<2)return netTry(k,n+1);netOff(w||why)};
  netWs(NP+'k-'+rnd(12),async()=>{try{const p=mkPeer(''),pc=p.pc;netCh(p,pc.createDataChannel('olay'));netCh(p,pc.createDataChannel('durum',{ordered:false,maxRetransmits:0}));await pc.setLocalDescription(await pc.createOffer());await netIce(pc);if(my!==NT.tr||!NT.ws)return;const c='dc_'+rnd(10).toLowerCase();
-  NT.ws.send(JSON.stringify({type:'OFFER',dst:NP+k,payload:{sdp:{type:'offer',sdp:pc.localDescription.sdp},type:'data',connectionId:c,metadata:null,label:c,reliable:true,serialization:'json'}}));NT.to=setTimeout(()=>{if(my===NT.tr&&NT.st==='katil')netOff('Bağlantı kurulamadı. İkinizden birinin ağı buna izin vermiyor olabilir ya da oda dolu.')},25000)}catch{if(my===NT.tr)netOff('Bağlantı kurulamadı. Yeniden dene.')}},
-  async j=>{if(j.type==='EXPIRE'||j.type==='LEAVE')netOff('Bu kodla açık bir oda bulunamadı. Kodu kontrol et.');else if(j.type==='ANSWER'&&j.payload&&NT.P[0]&&NT.P[0].pc.signalingState==='have-local-offer')try{await NT.P[0].pc.setRemoteDescription({type:'answer',sdp:String(j.payload.sdp?.sdp)})}catch{netOff('Bağlantı kurulamadı. Yeniden dene.')}},
-  ok=>{if(NT.st==='katil'&&!(ok&&NT.P[0]&&NT.P[0].pc.remoteDescription))netOff(ok?'Eşleşme sunucusuyla bağlantı koptu. Yeniden dene.':NOWS)})}
+  NT.ws.send(JSON.stringify({type:'OFFER',dst:NP+k,payload:{sdp:{type:'offer',sdp:pc.localDescription.sdp},type:'data',connectionId:c,metadata:null,label:c,reliable:true,serialization:'json'}}));NT.to=setTimeout(()=>fail(),11000)}catch{fail('Bağlantı kurulamadı. Yeniden dene.')}},
+  async j=>{if(j.type==='EXPIRE'||j.type==='LEAVE')fail(NOOD);else if(j.type==='ANSWER'&&j.payload&&NT.P[0]&&NT.P[0].pc.signalingState==='have-local-offer')try{why=NOBG;clearTimeout(NT.to);NT.to=setTimeout(()=>fail(),15000);netSay('Oda bulundu, arkadaşına bağlanılıyor.');await NT.P[0].pc.setRemoteDescription({type:'answer',sdp:String(j.payload.sdp?.sdp)})}catch{fail('Bağlantı kurulamadı. Yeniden dene.')}},
+  ok=>{if(NT.st==='katil'&&!(ok&&NT.P[0]&&NT.P[0].pc.remoteDescription))fail(ok?'Eşleşme sunucusuyla bağlantı koptu. Yeniden dene.':NOWS)})}
 function netNick(){if(NT.st==='bos')return;if(NT.host){const q=NT.lb.sl.find(q=>q&&q[0]==='h'&&q[1]===0);if(q)q[2]=nick||'Kurucu';lbSend()}else psend(NT.P[0],{t:'hi',v:NV,n:nick,m:mel})}
 
 /* --- maçı başlatma --- */
@@ -1687,7 +1700,7 @@ addEventListener('pagehide',()=>{if(NT.host)for(const p of NT.P)psend(p,{t:'kapa
 
 /* ---------- Kapanma kaydı ----------
    Maç yarıda kapanırsa nedeni bulunabilsin diye son olaylar bu bilgisayarda tutulur, hiçbir yere gönderilmez. Bir sonraki açılışta menüde gösterilir. */
-const SUR='1.8',KY='baruthatti-kayit';let kyL=[],kyT=0,kyS=0;
+const SUR='2.0',KY='baruthatti-kayit';let kyL=[],kyT=0,kyS=0;
 function kyYaz(a){try{localStorage.setItem(KY,JSON.stringify({a:a&&NT.r?1:0,s:SUR,t:Date.now(),d:`${gm} ${phase} ${NT.r===1?'kurucu':NT.r===2?'misafir':'tek kişilik'} ${$('fps')?$('fps').textContent:''}`,L:kyL}))}catch{}}
 function kay(x){const n=performance.now();kyL.push(((n-kyS)/1000).toFixed(1)+' sn: '+String(x).slice(0,160));if(kyL.length>30)kyL.shift();if(playing)kyYaz(1)}
 addEventListener('error',e=>kay('hata: '+(e.message||'')+' satır '+(e.lineno||'')));addEventListener('unhandledrejection',e=>kay('hata: '+(e.reason&&e.reason.message||e.reason)));
